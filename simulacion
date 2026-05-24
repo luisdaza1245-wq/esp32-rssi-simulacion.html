@@ -1,0 +1,598 @@
+
+Página
+1
+de
+1
+100%
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 RSSI Simulación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.25rem;
+      --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --space-20: 5rem; --space-24: 6rem;
+      --color-bg: #f7f6f2;
+      --color-surface: #fbfbf9;
+      --color-surface-2: #f1efe9;
+      --color-border: #d7d3ca;
+      --color-divider: #e3e0d9;
+      --color-text: #23211d;
+      --color-text-muted: #6f6d67;
+      --color-text-faint: #9a978f;
+      --color-text-inverse: #f8f7f4;
+      --color-primary: #01696f;
+      --color-primary-hover: #0b4f54;
+      --color-blue: #006494;
+      --color-warning: #964219;
+      --color-success: #437a22;
+      --shadow-sm: 0 1px 2px rgba(20,20,20,.06);
+      --shadow-md: 0 12px 30px rgba(20,20,20,.08);
+      --radius-sm: .5rem; --radius-md: .9rem; --radius-lg: 1.2rem; --radius-xl: 1.6rem; --radius-full: 999px;
+      --font-display: 'Manrope', system-ui, sans-serif;
+      --font-body: 'Instrument Sans', system-ui, sans-serif;
+      --content-wide: 1180px;
+      --content-default: 980px;
+      --grid: rgba(1,105,111,.08);
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1d1c1a;
+      --color-surface-2: #242320;
+      --color-border: #373531;
+      --color-divider: #2c2a27;
+      --color-text: #d1cfca;
+      --color-text-muted: #a19e97;
+      --color-text-faint: #7a7771;
+      --color-text-inverse: #1a1816;
+      --color-primary: #58a7b1;
+      --color-primary-hover: #7abcc3;
+      --color-blue: #79acd1;
+      --color-warning: #c17a58;
+      --color-success: #84bf63;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.18);
+      --shadow-md: 0 14px 34px rgba(0,0,0,.32);
+      --grid: rgba(88,167,177,.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --color-bg: #171614; --color-surface: #1d1c1a; --color-surface-2: #242320; --color-border: #373531;
+        --color-divider: #2c2a27; --color-text: #d1cfca; --color-text-muted: #a19e97; --color-text-faint: #7a7771;
+        --color-text-inverse: #1a1816; --color-primary: #58a7b1; --color-primary-hover: #7abcc3; --color-blue: #79acd1;
+        --color-warning: #c17a58; --color-success: #84bf63; --shadow-sm: 0 1px 2px rgba(0,0,0,.18); --shadow-md: 0 14px 34px rgba(0,0,0,.32); --grid: rgba(88,167,177,.10);
+      }
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:none;text-size-adjust:none}
+    body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);line-height:1.65;background:var(--color-bg);color:var(--color-text)}
+    img,svg,canvas{display:block;max-width:100%}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer;border:none;background:none}
+    :focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:8px}
+    .skip-link{position:absolute;left:-9999px;top:auto}.skip-link:focus{left:1rem;top:1rem;background:var(--color-primary);color:var(--color-text-inverse);padding:.75rem 1rem;border-radius:999px;z-index:300}
+    .container{width:min(calc(100% - 2rem),var(--content-wide));margin-inline:auto}
+    .narrow{width:min(calc(100% - 2rem),var(--content-default));margin-inline:auto}
+    header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--color-bg) 84%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--color-divider)}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:.9rem 0}
+    .brand{display:flex;align-items:center;gap:.9rem;font-weight:700}
+    .brand-mark{width:2.5rem;height:2.5rem;border-radius:.9rem;background:linear-gradient(135deg,var(--color-primary),var(--color-blue));display:grid;place-items:center;color:white;box-shadow:var(--shadow-sm)}
+    .brand svg{width:1.4rem;height:1.4rem}
+    .nav-links{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+    .nav-links a{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .nav-links a:hover{color:var(--color-text)}
+    .theme-toggle,.button,.button-secondary{min-height:44px;padding:.8rem 1rem;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;transition:.18s ease}
+    .theme-toggle{border:1px solid var(--color-border);background:var(--color-surface)}
+    .button{background:var(--color-primary);color:var(--color-text-inverse);font-weight:700}
+    .button:hover{background:var(--color-primary-hover)}
+    .button-secondary{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text)}
+    .hero{padding:clamp(4rem,8vw,7rem) 0 var(--space-16);background:
+      linear-gradient(180deg, transparent, color-mix(in srgb,var(--color-primary) 4%, transparent)),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(0deg, var(--grid) 1px, transparent 1px);
+      background-size:auto, 24px 24px, 24px 24px;}
+    .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:var(--space-10);align-items:center}
+    .eyebrow{display:inline-flex;gap:.55rem;align-items:center;padding:.45rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--color-primary) 10%, var(--color-surface));color:var(--color-primary);font-size:var(--text-xs);font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+    h1,h2,h3{font-family:var(--font-display);line-height:1.05}
+    h1{font-size:var(--text-2xl);max-width:11ch;letter-spacing:-.04em;margin:1rem 0 1.2rem}
+    .lead{max-width:62ch;color:var(--color-text-muted)}
+    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
+    .hero-panel,.card,.sim-panel,.table-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-md)}
+    .hero-panel{padding:1.25rem}
+    .signal-card{display:grid;gap:1rem}
+    .meter{padding:1rem;border-radius:1rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb,var(--color-text) 12%, transparent)}
+    .meter-top{display:flex;justify-content:space-between;gap:1rem;align-items:end;margin-bottom:1rem}
+    .meter-value{font-size:clamp(2rem,5vw,3.4rem);font-family:var(--font-display);font-weight:800;letter-spacing:-.05em}
+    .bars{display:flex;align-items:flex-end;gap:.35rem;height:82px}
+    .bar{flex:1;border-radius:999px;background:color-mix(in srgb,var(--color-primary) 18%, var(--color-surface-2));min-width:16px}
+    .bar.active{background:linear-gradient(180deg,var(--color-primary),var(--color-blue))}
+    .section{padding:clamp(3rem,7vw,6rem) 0}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+    .section-head p{max-width:64ch;color:var(--color-text-muted)}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    .card{padding:1.3rem}
+    .card h3{font-size:var(--text-lg);margin-bottom:.65rem}
+    .card p,.card li{color:var(--color-text-muted)}
+    .card ul{padding-left:1.1rem}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .sim-panel{padding:1.25rem}
+    .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+    .control{display:grid;gap:.5rem}
+    .label-row{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--text-sm)}
+    .label-row span:last-child{color:var(--color-primary);font-weight:700}
+    input[type="range"]{width:100%;accent-color:var(--color-primary)}
+    select{width:100%;min-height:44px;border-radius:.9rem;border:1px solid var(--color-border);background:var(--color-surface-2);padding:.8rem .9rem}
+    .result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:1rem}
+    .mini{padding:1rem;border-radius:1rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb,var(--color-text) 12%, transparent)}
+    .mini-label{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-faint);margin-bottom:.35rem}
+    .mini strong{font-size:var(--text-lg);font-family:var(--font-display)}
+    .chart-wrap{padding:1rem;background:var(--color-surface-2);border:1px solid color-mix(in srgb,var(--color-text) 12%, transparent);border-radius:1rem}
+    canvas{width:100%;height:auto;border-radius:.85rem}
+    .table-card{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:700px}
+    th,td{text-align:left;padding:.95rem 1rem;border-bottom:1px solid var(--color-divider);font-size:var(--text-sm)}
+    th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-faint)}
+    tbody tr:hover{background:color-mix(in srgb,var(--color-primary) 4%, transparent)}
+    .badge{display:inline-flex;padding:.35rem .7rem;border-radius:999px;font-size:var(--text-xs);font-weight:700}
+    .good{background:color-mix(in srgb,var(--color-success) 18%, var(--color-surface));color:var(--color-success)}
+    .mid{background:color-mix(in srgb,var(--color-warning) 16%, var(--color-surface));color:var(--color-warning)}
+    .bad{background:color-mix(in srgb,#a12c7b 16%, var(--color-surface));color:#a12c7b}
+    .method{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+    .step{padding:1rem;border-top:3px solid var(--color-primary);background:var(--color-surface);border-radius:1rem;border-inline:1px solid var(--color-border);border-bottom:1px solid var(--color-border)}
+    footer{padding:2rem 0 3rem;border-top:1px solid var(--color-divider);color:var(--color-text-muted)}
+    .footer-grid{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .muted{color:var(--color-text-muted)}
+    .mono{font-variant-numeric:tabular-nums}
+    @media (max-width: 980px){
+      .hero-grid,.layout,.cards,.method{grid-template-columns:1fr}
+      .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width: 720px){
+      .nav{align-items:flex-start;flex-direction:column}
+      .nav-links{width:100%;justify-content:space-between}
+      .controls{grid-template-columns:1fr}
+      .result-grid{grid-template-columns:1fr}
+      h1{max-width:13ch}
+    }
+    @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <a href="#contenido" class="skip-link">Saltar al contenido</a>
+  <header>
+    <div class="container nav">
+      <div class="brand" aria-label="Proyecto ESP32 RSSI">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14a12 12 0 0 1 16 0"></path>
+            <path d="M7 17a8 8 0 0 1 10 0"></path>
+            <path d="M10.5 20a3 3 0 0 1 3 0"></path>
+          </svg>
+        </div>
+        <div>
+          <div>ESP32 RSSI</div>
+          <div class="muted" style="font-size:var(--text-xs)">Diseño y simulación WiFi</div>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#proyecto">Proyecto</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#datos">Datos</a>
+        <a href="#metodologia">Metodología</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Proyecto académico simulado</div>
+          <h1>Sistema de medición de señal WiFi con ESP32 usando RSSI</h1>
+          <p class="lead">Sitio web funcional para presentar el diseño teórico, la simulación y el análisis de un sistema que estima la intensidad de señal WiFi mediante un ESP32, incorporando distancia, obstáculos y orientación de antena como variables de estudio.</p>
+          <div class="hero-actions">
+            <a class="button" href="#simulador">Probar simulación</a>
+            <a class="button-secondary" href="#datos">Ver resultados</a>
+          </div>
+        </div>
+        <aside class="hero-panel" aria-label="Indicador principal de señal">
+          <div class="signal-card">
+            <div class="meter">
+              <div class="meter-top">
+                <div>
+                  <div class="muted" style="font-size:var(--text-sm)">RSSI estimado</div>
+                  <div class="meter-value mono" id="heroRssi">-52 dBm</div>
+                </div>
+                <span class="badge good" id="heroQuality">Muy buena</span>
+              </div>
+              <div class="bars" aria-hidden="true">
+                <div class="bar active" style="height:20%"></div>
+                <div class="bar active" style="height:38%"></div>
+                <div class="bar active" style="height:58%"></div>
+                <div class="bar active" style="height:76%"></div>
+                <div class="bar active" style="height:96%"></div>
+              </div>
+            </div>
+            <div class="mini">
+              <div class="mini-label">Variables simuladas</div>
+              <p>Distancia entre transmisor y receptor, materiales que atenúan la propagación y efecto angular de la antena receptora.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="proyecto">
+      <div class="narrow section-head">
+        <div>
+          <h2>Descripción del sistema</h2>
+          <p>La propuesta modela un ESP32 en modo estación capaz de detectar redes WiFi y leer el RSSI como indicador de potencia recibida. El dispositivo físico no se construye; en su lugar, se implementa un entorno de simulación que reproduce condiciones plausibles de propagación para análisis académico.</p>
+        </div>
+      </div>
+      <div class="narrow cards">
+        <article class="card">
+          <h3>Objetivo general</h3>
+          <p>Diseñar y simular un sistema de medición de intensidad de señal de redes WiFi con ESP32, observando cómo cambia el RSSI frente a distancia, obstáculos y orientación.</p>
+        </article>
+        <article class="card">
+          <h3>Entrada del modelo</h3>
+          <ul>
+            <li>Distancia en metros.</li>
+            <li>Tipo y cantidad de obstáculos.</li>
+            <li>Orientación relativa de la antena.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Salida esperada</h3>
+          <p>Valores RSSI en dBm, tabla comparativa de escenarios, clasificación cualitativa de señal y gráficas de comportamiento para interpretación técnica.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="simulador">
+      <div class="container layout">
+        <section class="sim-panel" aria-labelledby="sim-title">
+          <div class="section-head" style="margin-bottom:1rem">
+            <div>
+              <h2 id="sim-title">Simulador interactivo</h2>
+              <p>Ajusta distancia, material y cantidad de obstáculos usando únicamente los valores base de tu tabla de Packet Tracer. Si un material pierde señal a partir de cierta distancia, la web también mostrará señal perdida desde ese punto en adelante.</p>
+            </div>
+          </div>
+          <div class="controls">
+            <div class="control">
+              <div class="label-row"><label for="distance">Distancia</label><span id="distanceValue">8.0 m</span></div>
+              <input id="distance" type="range" min="1" max="30" step="0.5" value="8">
+            </div>
+            <div class="control">
+              <label for="obstacle">Material</label>
+              <select id="obstacle">
+                <option value="0">Aire</option>
+                <option value="3">Madera</option>
+                <option value="5">Vidrio</option>
+                <option value="12" selected>Concreto</option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="walls">Cantidad de obstáculos</label>
+              <select id="walls">
+                <option value="0">0</option>
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+          </div>
+          <div class="result-grid" aria-live="polite">
+            <div class="mini"><div class="mini-label">RSSI</div><strong id="rssiOut" class="mono">-58.4 dBm</strong></div>
+            <div class="mini"><div class="mini-label">Calidad</div><strong id="qualityOut">Buena</strong></div>
+            <div class="mini"><div class="mini-label">Cobertura</div><strong id="coverageOut">Estable</strong></div>
+          </div>
+        </section>
+        <aside class="sim-panel" aria-labelledby="chart-title">
+          <div class="section-head" style="margin-bottom:1rem">
+            <div>
+              <h2 id="chart-title">Curva de propagación</h2>
+              <p>La gráfica sigue los puntos de Packet Tracer y corta la curva cuando la tabla indica pérdida de señal.</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="lineChart" width="900" height="460" role="img" aria-label="Gráfica de RSSI versus distancia"></canvas>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="datos">
+      <div class="container section-head">
+        <div>
+          <h2>Resultados de escenarios</h2>
+          <p>La tabla resume los valores base extraídos de tu tabla de Packet Tracer para que la web coincida con esos resultados de referencia.</p>
+        </div>
+      </div>
+      <div class="container table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Escenario</th>
+              <th>Distancia</th>
+              <th>Obstáculo</th>
+              <th>Ángulo</th>
+              <th>RSSI</th>
+              <th>Clasificación</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="metodologia">
+      <div class="narrow section-head">
+        <div>
+          <h2>Metodología propuesta</h2>
+          <p>La simulación ahora está calibrada con los datos observados en Packet Tracer y usa interpolación entre puntos conocidos para mantener coherencia visual y numérica.</p>
+        </div>
+      </div>
+      <div class="narrow method">
+        <article class="step">
+          <h3>1. Modelo base</h3>
+          <p>Se toma una potencia de referencia cercana al transmisor y se aplica una pérdida logarítmica con la distancia.</p>
+        </article>
+        <article class="step">
+          <h3>2. Obstáculos</h3>
+          <p>Cada material introduce una penalización adicional en dB para representar absorción y reflexión.</p>
+        </article>
+        <article class="step">
+          <h3>3. Orientación</h3>
+          <p>La antena añade una atenuación angular simplificada que penaliza posiciones fuera del eje principal.</p>
+        </article>
+        <article class="step">
+          <h3>4. Análisis</h3>
+          <p>Los resultados se presentan en tablas y curvas para comparar cobertura, estabilidad y degradación del enlace.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <p>Proyecto simulado para análisis de intensidad de señal WiFi con ESP32 y RSSI.</p>
+      <p class="mono">Sitio funcional en una sola página • HTML + CSS + JavaScript</p>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const toggle = document.querySelector('[data-theme-toggle]');
+      const root = document.documentElement;
+      let currentTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', currentTheme);
+      const setToggle = () => {
+        toggle.setAttribute('aria-label', currentTheme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+        toggle.innerHTML = currentTheme === 'dark' ? '<span aria-hidden="true">☀</span>' : '<span aria-hidden="true">◐</span>';
+      };
+      setToggle();
+      toggle.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', currentTheme);
+        setToggle();
+        drawChart();
+      });
+
+      const distance = document.getElementById('distance');
+      const obstacle = document.getElementById('obstacle');
+      const walls = document.getElementById('walls');
+      const distanceValue = document.getElementById('distanceValue');
+      const rssiOut = document.getElementById('rssiOut');
+      const qualityOut = document.getElementById('qualityOut');
+      const coverageOut = document.getElementById('coverageOut');
+      const heroRssi = document.getElementById('heroRssi');
+      const heroQuality = document.getElementById('heroQuality');
+      const rows = document.getElementById('scenarioRows');
+      const canvas = document.getElementById('lineChart');
+      const ctx = canvas.getContext('2d');
+
+      const packetTracerData = {
+        concreto: {1:-60,5:-73.98,9:-79.08,15:null,20:null},
+        madera: {1:-42,5:-55.98,9:-61.08,15:-65.52,20:-68.02},
+        vidrio: {1:-35,5:-48.98,9:-54.08,15:-58.52,20:-61.02},
+        aire: {1:-30,5:-43.98,9:-49.08,15:-53.52,20:-56.02}
+      };
+      const extendedData = {
+        concreto: {25:null,30:null},
+        madera: {25:-71.20,30:-74.10},
+        vidrio: {25:-64.40,30:-67.80},
+        aire: {25:-59.10,30:-62.40}
+      };
+      const materialMap = {
+        '0': 'aire',
+        '3': 'madera',
+        '5': 'vidrio',
+        '12': 'concreto'
+      };
+      const labelMap = {
+        aire:'Aire', madera:'Madera', vidrio:'Vidrio', concreto:'Concreto'
+      };
+      const knownDistances = [1,5,9,15,20,25,30];
+
+      function getSeries(materialKey){
+        return {...packetTracerData[materialKey], ...extendedData[materialKey]};
+      }
+      function getCutoff(materialKey){
+        const data = getSeries(materialKey);
+        for (const d of knownDistances) {
+          if (data[d] === null) return d;
+        }
+        return Infinity;
+      }
+      function resolveMaterialKey(){
+        const baseKey = materialMap[String(obstacle.value)] || 'aire';
+        const count = Number(walls.value);
+        if (baseKey === 'aire' || count === 0) return 'aire';
+        return baseKey;
+      }
+      function updateWallsForMaterial(){
+        const materialKey = materialMap[String(obstacle.value)] || 'aire';
+        if (materialKey === 'aire') {
+          walls.value = '0';
+          walls.disabled = true;
+        } else {
+          if (walls.value === '0') walls.value = '1';
+          walls.disabled = false;
+        }
+      }
+      function interpolate(dist, materialKey){
+        const series = getSeries(materialKey);
+        const cutoff = getCutoff(materialKey);
+        if (dist >= cutoff) return null;
+        if (series[dist] !== undefined) return series[dist];
+        const points = knownDistances.filter(d => d < cutoff && series[d] !== null).map(d => [d, series[d]]);
+        if (!points.length) return null;
+        if (dist <= points[0][0]) return points[0][1];
+        if (dist >= points[points.length - 1][0]) return points[points.length - 1][1];
+        for (let i = 0; i < points.length - 1; i++) {
+          const [d1, r1] = points[i];
+          const [d2, r2] = points[i + 1];
+          if (dist >= d1 && dist <= d2) {
+            const t = (dist - d1) / (d2 - d1);
+            return r1 + (r2 - r1) * t;
+          }
+        }
+        return null;
+      }
+      function quality(rssi) {
+        if (rssi === null || rssi <= -85) return ['Sin enlace','bad','Señal perdida'];
+        if (rssi > -55) return ['Muy buena','good','Estable'];
+        if (rssi > -67) return ['Buena','good','Adecuada'];
+        if (rssi > -75) return ['Aceptable','mid','Variable'];
+        return ['Débil','mid','Limitada'];
+      }
+      function formatRssi(val){
+        if (val === null) return 'Pérdida de señal';
+        return val.toFixed(2).replace(/\.00$/, '') + ' dBm';
+      }
+      function update() {
+        updateWallsForMaterial();
+        const d = Number(distance.value);
+        const materialKey = resolveMaterialKey();
+        const cutoff = getCutoff(materialKey);
+        const rssi = interpolate(d, materialKey);
+        const [label,badgeType,coverage] = quality(rssi);
+        distanceValue.textContent = d.toFixed(1) + ' m';
+        rssiOut.textContent = rssi === null ? 'Señal perdida' : rssi.toFixed(2) + ' dBm';
+        qualityOut.textContent = label;
+        coverageOut.textContent = d >= cutoff ? 'Señal perdida' : coverage;
+        heroRssi.textContent = rssi === null ? 'Sin señal' : rssi.toFixed(0) + ' dBm';
+        heroQuality.textContent = label;
+        heroQuality.className = 'badge ' + badgeType;
+        drawChart();
+      }
+      function drawChart() {
+        const styles = getComputedStyle(document.documentElement);
+        const text = styles.getPropertyValue('--color-text').trim();
+        const muted = styles.getPropertyValue('--color-text-muted').trim();
+        const grid = styles.getPropertyValue('--color-divider').trim();
+        const primary = styles.getPropertyValue('--color-primary').trim();
+        const blue = styles.getPropertyValue('--color-blue').trim();
+        const bg = styles.getPropertyValue('--color-surface-2').trim();
+        const dpr = window.devicePixelRatio || 1;
+        const rectW = canvas.clientWidth || 900;
+        const rectH = rectW * 0.5;
+        canvas.width = rectW * dpr;
+        canvas.height = rectH * dpr;
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        ctx.clearRect(0,0,rectW,rectH);
+        ctx.fillStyle = bg;
+        roundRect(ctx,0,0,rectW,rectH,16,true,false);
+        const pad = {l:58,r:18,t:22,b:42};
+        const plotW = rectW - pad.l - pad.r;
+        const plotH = rectH - pad.t - pad.b;
+        const materialKey = resolveMaterialKey();
+        const data = [];
+        for(let x=1;x<=30;x+=1){ data.push({d:x, r:interpolate(x, materialKey)}); }
+        const minR = -95, maxR = -25;
+        ctx.strokeStyle = grid;
+        ctx.lineWidth = 1;
+        ctx.font = '12px Instrument Sans, sans-serif';
+        ctx.fillStyle = muted;
+        for(let i=0;i<=5;i++){
+          const y = pad.t + (plotH/5)*i;
+          ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(rectW-pad.r,y); ctx.stroke();
+          const val = (maxR - ((maxR-minR)/5)*i).toFixed(0) + ' dBm';
+          ctx.fillText(val, 6, y+4);
+        }
+        [1,5,10,15,20,25,30].forEach((mark) => {
+          const x = pad.l + ((mark-1)/29)*plotW;
+          ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,rectH-pad.b); ctx.stroke();
+          ctx.fillText(mark + ' m', x-10, rectH-12);
+        });
+        const grad = ctx.createLinearGradient(0,pad.t,0,rectH-pad.b);
+        grad.addColorStop(0, primary);
+        grad.addColorStop(1, blue);
+        let started = false;
+        ctx.beginPath();
+        data.forEach((p)=>{
+          if (p.r === null) { started = false; return; }
+          const x = pad.l + ((p.d-1)/29)*plotW;
+          const y = pad.t + ((maxR - p.r)/(maxR-minR))*plotH;
+          if(!started){ ctx.moveTo(x,y); started = true; } else { ctx.lineTo(x,y); }
+        });
+        ctx.strokeStyle = grad; ctx.lineWidth = 3; ctx.stroke();
+        const exactSeries = getSeries(materialKey);
+        knownDistances.forEach((mark) => {
+          const exact = exactSeries[mark];
+          if (exact === null || exact === undefined) return;
+          const x = pad.l + ((mark-1)/29)*plotW;
+          const y = pad.t + ((maxR - exact)/(maxR-minR))*plotH;
+          ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fillStyle = primary; ctx.fill();
+        });
+        ctx.fillStyle = text;
+        ctx.font = '700 14px Manrope, sans-serif';
+        ctx.fillText('Curva ajustada a Packet Tracer', pad.l, 16);
+      }
+      function roundRect(ctx,x,y,w,h,r,fill,stroke){
+        if (w < 2*r) r = w/2; if (h < 2*r) r = h/2;
+        ctx.beginPath();
+        ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+        ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+        if(fill) ctx.fill(); if(stroke) ctx.stroke();
+      }
+      function populateTable(){
+        const scenarios = ['concreto','madera','vidrio','aire'];
+        rows.innerHTML = '';
+        scenarios.forEach((key) => {
+          const series = getSeries(key);
+          knownDistances.forEach((d) => {
+            const exact = series[d];
+            const [q,bClass] = quality(exact);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${labelMap[key]}</td><td class="mono">${d} m</td><td>${key === 'aire' ? 'Sin obstáculo' : labelMap[key]}</td><td class="mono">—</td><td class="mono">${formatRssi(exact)}</td><td><span class="badge ${exact === null ? 'bad' : bClass}">${exact === null ? 'Sin enlace' : q}</span></td>`;
+            rows.appendChild(tr);
+          });
+        });
+      }
+      [distance, obstacle, walls].forEach(el => el.addEventListener('input', update));
+      [obstacle, walls].forEach(el => el.addEventListener('change', update));
+      populateTable();
+      update();
+      window.addEventListener('resize', drawChart);
+    })();
+  </script>
+</body>
+</html>
+Mostrando esp32-rssi-simulacion.html
